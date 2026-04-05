@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Inbox</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #fafafa 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.07);
+            padding: 40px;
+        }
+        
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+        
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #e5e5e5;
+        }
+        
+        .tab-btn {
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            color: #999;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .tab-btn.active {
+            color: #5b4eff;
+            border-bottom-color: #5b4eff;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #5b4eff;
+            box-shadow: 0 0 0 3px rgba(91, 78, 255, 0.1);
+        }
+        
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #5b4eff;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4a3fd4;
+            box-shadow: 0 4px 12px rgba(91, 78, 255, 0.3);
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #1a1a1a;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .info {
+            background: #f0f4ff;
+            border-left: 3px solid #5b4eff;
+            padding: 12px 16px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #333;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+        
+        .result {
+            background: #f9f9f9;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 24px;
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+        }
+        
+        .result-field {
+            margin-bottom: 16px;
+        }
+        
+        .result-label {
+            font-size: 11px;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .result-value {
+            font-size: 14px;
+            color: #1a1a1a;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            word-break: break-word;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        
+        .tag {
+            background: #5b4eff;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        
+        .error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+            margin-top: 12px;
+        }
+        
+        .error.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📥 Smart Inbox</h1>
+        <p class="subtitle">Paste links or describe what you're looking for.</p>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">📎 Paste Link</button>
+            <button class="tab-btn" onclick="switchTab(1)">📧 Find Email</button>
+        </div>
+        
+        <!-- TAB 1: PASTE -->
+        <div id="tab0" class="tab-content active">
+            <div class="info">Paste a URL or content. We'll classify it for your Notion inbox.</div>
+            
+            <form onsubmit="analyzePaste(event)">
+                <div class="form-group">
+                    <label>Link or Content</label>
+                    <textarea id="pasteText" placeholder="Paste a URL, article, or text..." required></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Analyze</button>
+                    <button type="reset" class="btn-secondary">Clear</button>
+                </div>
+                
+                <div class="error" id="pasteError"></div>
+            </form>
+        </div>
+        
+        <!-- TAB 2: GMAIL -->
+        <div id="tab1" class="tab-content">
+            <div class="info">Describe an email you're looking for. We'll generate a Gmail search query.</div>
+            
+            <form onsubmit="generateGmailQuery(event)">
+                <div class="form-group">
+                    <label>What are you looking for?</label>
+                    <textarea id="gmailQuery" placeholder="Example: AI prompt email from Shashank" required></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit" class="btn-primary">Generate Query</button>
+                    <button type="reset" class="btn-secondary">Clear</button>
+                </div>
+                
+                <div class="error" id="gmailError"></div>
+            </form>
+        </div>
+        
+        <!-- RESULTS -->
+        <div id="result" class="result">
+            <div style="margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #e5e5e5;">
+                <small style="color: #999; text-transform: uppercase; font-weight: 600;">✓ Ready to Add</small>
+            </div>
+            
+            <div class="result-field">
+                <div class="result-label">Title</div>
+                <div class="result-value" id="resultTitle"></div>
+            </div>
+            
+            <div class="result-field">
+                <div class="result-label">Type</div>
+                <div class="result-value" id="resultType"></div>
+            </div>
+            
+            <div class="result-field">
+                <div class="result-label">Tags</div>
+                <div class="tags" id="resultTags"></div>
+            </div>
+            
+            <div class="result-field">
+                <div class="result-label">Summary</div>
+                <div class="result-value" id="resultSummary"></div>
+            </div>
+            
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid #e5e5e5;">
+                <button type="button" class="btn-primary" onclick="copyResult()" style="width: 100%; margin-bottom: 8px;">📋 Copy to Clipboard</button>
+                <button type="button" class="btn-secondary" onclick="resetAll()" style="width: 100%;">+ Add Another</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(index) {
+            document.querySelectorAll('.tab-content').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.tab-btn').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+        }
+        
+        function analyzePaste(e) {
+            e.preventDefault();
+            const text = document.getElementById('pasteText').value;
+            
+            if (!text.trim()) return;
+            
+            try {
+                const isUrl = text.trim().startsWith('http');
+                
+                let title, type, summary;
+                
+                if (isUrl) {
+                    title = new URL(text).hostname || 'Web Page';
+                    type = 'Link';
+                    summary = 'A webpage or online resource.';
+                } else if (text.length < 200) {
+                    title = text.substring(0, 50);
+                    type = 'Note';
+                    summary = text.substring(0, 150) + (text.length > 150 ? '...' : '');
+                } else {
+                    title = text.substring(0, 50);
+                    type = 'Article';
+                    summary = text.substring(0, 200) + '...';
+                }
+                
+                const tags = inferTags(text);
+                
+                displayResult(title, type, tags, summary);
+                
+            } catch (err) {
+                document.getElementById('pasteError').textContent = 'Error: ' + err.message;
+                document.getElementById('pasteError').classList.add('show');
+            }
+        }
+        
+        function generateGmailQuery(e) {
+            e.preventDefault();
+            const query = document.getElementById('gmailQuery').value;
+            
+            if (!query.trim()) return;
+            
+            const gmailQuery = convertToGmailQuery(query);
+            
+            const result = `
+Tell Claude: "Search my Gmail for: ${gmailQuery}"
+
+Then paste the email content back here and I'll classify it.
+            `;
+            
+            alert(result);
+        }
+        
+        function convertToGmailQuery(query) {
+            let result = query.toLowerCase();
+            
+            // Try to extract from email
+            if (result.includes('from') || result.includes('by')) {
+                const match = result.match(/(?:from|by)\s+(\w+)/);
+                if (match) result = `from:${match[1]}`;
+            }
+            
+            // Extract keywords
+            const keywords = result.split(/\s+/).filter(w => w.length > 3);
+            if (keywords.length > 0 && !result.includes('from')) {
+                result = keywords.slice(0, 2).map(k => `subject:${k}`).join(' ');
+            }
+            
+            return result || query;
+        }
+        
+        function inferTags(text) {
+            const text_lower = text.toLowerCase();
+            const tags = [];
+            
+            if (text_lower.includes('ai') || text_lower.includes('machine learning') || text_lower.includes('neural')) {
+                tags.push('AI');
+            }
+            if (text_lower.includes('knowledge') || text_lower.includes('learning') || text_lower.includes('wiki')) {
+                tags.push('Knowledge-Mgmt');
+            }
+            if (text_lower.includes('research') || text_lower.includes('study') || text_lower.includes('paper')) {
+                tags.push('Research');
+            }
+            if (text_lower.includes('personal') || text_lower.includes('note') || text_lower.includes('thought')) {
+                tags.push('Personal');
+            }
+            
+            return tags.length > 0 ? tags : ['Other'];
+        }
+        
+        function displayResult(title, type, tags, summary) {
+            document.getElementById('resultTitle').textContent = title || 'Untitled';
+            document.getElementById('resultType').textContent = type || 'Content';
+            document.getElementById('resultSummary').textContent = summary || 'No summary';
+            
+            const tagsDiv = document.getElementById('resultTags');
+            tagsDiv.innerHTML = '';
+            tags.forEach(tag => {
+                const el = document.createElement('span');
+                el.className = 'tag';
+                el.textContent = tag;
+                tagsDiv.appendChild(el);
+            });
+            
+            window.lastResult = { title, type, tags, summary };
+            
+            document.getElementById('result').classList.add('show');
+            document.getElementById('pasteError').classList.remove('show');
+            document.getElementById('gmailError').classList.remove('show');
+        }
+        
+        function copyResult() {
+            if (!window.lastResult) return;
+            const r = window.lastResult;
+            const text = `Title: ${r.title}
+Type: ${r.type}
+Tags: ${r.tags.join(', ')}
+Summary: ${r.summary}`;
+            
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✓ Copied! Paste into your Notion inbox.');
+            });
+        }
+        
+        function resetAll() {
+            document.getElementById('pasteText').value = '';
+            document.getElementById('gmailQuery').value = '';
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('pasteError').classList.remove('show');
+            document.getElementById('gmailError').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
